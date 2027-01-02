@@ -78,6 +78,41 @@ bar to watch the signal ripple node-by-node to the predicted output.
 
 ---
 
+## Milestone 5.5: Real-World CSV Data Lab & Auto-Blueprint Generator
+**Recommended model:** Helium (Extra High)
+**Files to create/update:** `src/datasets/csvLoader.ts`, `src/datasets/sampleCsvs.ts`,
+`src/algo/blueprintGenerator.ts`, `src/algo/parser.ts`, `src/algo/serializer.ts`,
+`src/ui/panels/CsvUploadModal.tsx` (or docked drawer in RightPane — NO floating draggable windows),
+`src/ui/views/Regression1DView.tsx`, `src/ui/views/Classifier2DView.tsx`, `src/ui/panels/QueryBar.tsx`,
+`tests/csv.test.ts`.
+**Exit gate:**
+- Zero-dependency pure TS RFC-4180 CSV parser (`src/datasets/csvLoader.ts`, zero React/DOM imports)
+  that handles quoted fields, detects numeric columns, skips/counts malformed rows, computes
+  deterministic train/validation splits (default 80/20), and computes per-column `mean`/`std`.
+- Ships 3 built-in real-world sample CSVs (`house_prices.csv`, `population_trends.csv`,
+  `election_probability.csv`) plus a browser/desktop **Upload CSV** button.
+- Column mapper lets users choose 1+ feature columns, 1 target column, task type (`Regression`
+  with MSE or `Probability / Classification` with Sigmoid + BCE), and click **Build `.algo`**,
+  which auto-generates a clean editable `.algo` blueprint with named inputs and transparent
+  `scale ... zscore(...)` directives.
+- Plots and `QueryBar` accept and display **real-world units** (`$`, `year`, `%`), while
+  micro-stepping shows the exact normalize/denormalize formula on input/output pins.
+- Train vs. Validation loss sparkline updates live so users can spot overfitting on real data.
+- `tests/csv.test.ts` verifies CSV parsing edge cases, z-score round-trip accuracy, auto-generated
+  `.algo` training convergence on all 3 sample CSVs, and `scale` serialization round-trips.
+
+**Prompt to paste:**
+> /plan Milestone 5.5 from `docs/MILESTONES.md`. Read `AGENTS.md` and `docs/ALGO_SPEC.md` first.
+> Build a pure TS CSV loader (`src/datasets/csvLoader.ts`), 3 real-world sample CSVs (house prices,
+> population trends, election probability), transparent `scale` normalization/denormalization in
+> `src/algo/`, a one-click CSV-to-`.algo` blueprint generator, an 80/20 train/validation split
+> readout, and real-unit display in the Stage Views and `QueryBar` (docked cleanly inside the
+> 3-pane layout—no floating windows). Verify with `tests/csv.test.ts`, `npx tsc --noEmit`,
+> `npm test`, and `npm run build`.
+
+
+---
+
 ## Milestone 6: Code-to-Graph Interpreter & Subcircuit Chips
 **Files to create:** `src/algo/interpreter.ts`, `src/engine/subcircuit.ts`, `tests/interpreter.test.ts`.
 **Exit gate:** Users can write short scripts with variables, `for` loops (e.g. generating a
@@ -117,7 +152,7 @@ the maze policy live. All Vitest suites and `npm run build` pass cleanly.
 **Prompt to paste:**
 > /plan Milestone 8 from `docs/MILESTONES.md`. Add tensor/sequence/RL primitives, the `grid_8x8`,
 > `text_agent`, and `rl_maze` views, and presets 08–11 with full Vitest gradient and behavioral tests.
->
+
 > ---
 
 ## Milestone 9: Tauri v2 Windows `.exe` Wrapper & Native `.algo` File I/O
