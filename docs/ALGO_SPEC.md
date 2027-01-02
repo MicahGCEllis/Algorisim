@@ -42,6 +42,12 @@ topological depth.
 2. **Dataset / Environment Directive (optional)**
    `dataset <name>`  (e.g. `line`, `xor`, `blobs`, `spiral`, `digits_8x8`, `tiny_chat`, `maze_5x5`)
 
+2b. **Optional Feature Scaling & Real-World Units (Milestone 5.5)**
+   `scale <id> zscore(mean=<float>, std=<float>) unit="<label>"`
+   - Applied transparently on input pins (normalize) and output/target pins (denormalize).
+   - Preserved on save so a CSV-trained `.algo` file can be reopened later and queried in real
+     units (`$k`, `years`, `%`) even without re-uploading the original CSV.
+
 3. **Inputs**
    `in <name1>, <name2>, ...`
    Or typed/shaped inputs (for M7/M8):
