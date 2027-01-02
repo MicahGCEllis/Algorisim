@@ -117,3 +117,33 @@ the maze policy live. All Vitest suites and `npm run build` pass cleanly.
 **Prompt to paste:**
 > /plan Milestone 8 from `docs/MILESTONES.md`. Add tensor/sequence/RL primitives, the `grid_8x8`,
 > `text_agent`, and `rl_maze` views, and presets 08–11 with full Vitest gradient and behavioral tests.
+>
+> ---
+
+## Milestone 9: Tauri v2 Windows `.exe` Wrapper & Native `.algo` File I/O
+**Recommended model:** Helium (Extra High)
+**Files to add/update:** `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, `src-tauri/src/lib.rs`,
+`src-tauri/src/main.rs`, `src-tauri/capabilities/default.json`, `src/platform/fileIO.ts`,
+`.github/workflows/release-windows.yml`, `vite.config.ts`, `package.json`, `tests/fileIO.test.ts`.
+**Exit gate:**
+- `src-tauri/tauri.conf.json` points `frontendDist` to `../dist`, `beforeDevCommand` to `npm run dev`,
+  `beforeBuildCommand` to `npm run build`, and enables NSIS Windows bundling (`Algorisim`).
+- `vite.config.ts` ignores `**/src-tauri/**` in `server.watch.ignored`.
+- `src/platform/fileIO.ts` detects `window.__TAURI_INTERNALS__`: uses `@tauri-apps/plugin-dialog`
+  + `@tauri-apps/plugin-fs` for native Open/Save `.algo` dialogs inside the `.exe`, and falls back
+  cleanly to browser file picker / Blob download when running on the web.
+- `src-tauri/capabilities/default.json` explicitly grants `dialog:default` and scoped `fs` permissions
+  for `.algo` read/write.
+- `.github/workflows/release-windows.yml` builds on `windows-latest` using `tauri-apps/tauri-action@v1`
+  on `v*` tags (and manual `workflow_dispatch`), uploading the NSIS `-setup.exe` and standalone `.exe`.
+- `npx tsc --noEmit`, `npm test`, `npm run build`, and `cargo check --manifest-path src-tauri/Cargo.toml`
+  (when Rust is available) all pass with zero errors.
+
+**Prompt to paste:**
+> /plan Milestone 9 from `docs/MILESTONES.md`. Read `AGENTS.md` first. Wrap the finished Vite +
+> React app in Tauri v2 (`src-tauri/`), add a dual-mode `src/platform/fileIO.ts` bridge (native
+> `@tauri-apps/plugin-dialog` + `@tauri-apps/plugin-fs` in Tauri, browser download/upload fallback
+> on web) without touching `src/engine/` or `src/algo/`, configure `vite.config.ts` to ignore
+> `src-tauri/`, and add `.github/workflows/release-windows.yml` using `tauri-apps/tauri-action@v1`
+> on `windows-latest`.
+
