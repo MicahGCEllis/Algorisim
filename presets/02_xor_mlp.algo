@@ -1,0 +1,12 @@
+# XOR Neural Network — one line per neuron
+view 2d_classifier
+dataset xor
+
+in x1, x2
+node h1 = relu | x1[0.70] x2[-0.40] | bias 0.20
+node h2 = relu | x1[-0.50] x2[0.80] | bias -0.10
+node out = sigmoid | h1[0.90] h2[0.60] | bias -0.30
+
+loss bce(out, target)
+opt adam(lr=0.05)
+query x1, x2 -> out
