@@ -401,7 +401,9 @@ export default function RightPane({
                 {node.kind === 'loss' && (
                   <div className="equation-box">
                     <div className="equation-label">Loss Objective</div>
-                    {`${node.lossKind}(${node.predId}, ${node.targetId ?? 'target'})`}
+                    {`${node.lossKind}(${node.predId}, ${
+                      node.targetId ?? formatNumber(node.target.data[0], 2)
+                    })`}
                   </div>
                 )}
 

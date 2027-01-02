@@ -60,7 +60,7 @@ interface ConnectState {
   hoverTargetId: string | null;
 }
 
-const MIN_ZOOM = 0.45;
+const MIN_ZOOM = 0.35;
 const MAX_ZOOM = 2.2;
 
 function getSignalColor(value: number): string {
@@ -159,7 +159,9 @@ function getNodeSubtitle(node: GraphNode): string {
     case 'op':
       return `OP ${getOpGlyph(node.op)}`;
     case 'loss':
-      return `LOSS ${node.lossKind.toUpperCase()}`;
+      return node.targetId
+        ? `LOSS ${node.lossKind.toUpperCase()}`
+        : `LOSS ${node.lossKind.toUpperCase()} · t=${formatNumber(node.target.data[0], 2)}`;
   }
 }
 
@@ -179,7 +181,9 @@ export default function SchematicCanvas({
   onMoveNodeCommit,
   onConnectWire,
 }: SchematicCanvasProps) {
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const hasUserAdjustedViewRef = useRef(false);
   const [pan, setPan] = useState<Point2D>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [dragNode, setDragNode] = useState<DragNodeState | null>(null);
@@ -225,11 +229,15 @@ export default function SchematicCanvas({
     return map;
   }, [graph, revision]);
 
-  const fitView = useCallback(() => {
-    const svg = svgRef.current;
-    if (!svg || !graph || graph.nodes.length === 0) return;
-    const rect = svg.getBoundingClientRect();
+  const fitView = useCallback((explicit = false) => {
+    const container = viewportRef.current ?? svgRef.current;
+    if (!container || !graph || graph.nodes.length === 0) return;
+    const rect = container.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
+
+    if (explicit) {
+      hasUserAdjustedViewRef.current = false;
+    }
 
     let minX = Infinity;
     let minY = Infinity;
@@ -243,12 +251,12 @@ export default function SchematicCanvas({
       maxY = Math.max(maxY, p.y + NODE_HEIGHT);
     }
 
-    const padX = 36;
-    const padY = 40;
+    const padX = 52;
+    const padY = 44;
     const contentW = Math.max(1, maxX - minX + padX * 2);
     const contentH = Math.max(1, maxY - minY + padY * 2);
     const nextZoom = Math.max(
-      0.55,
+      MIN_ZOOM,
       Math.min(1.2, Math.min(rect.width / contentW, rect.height / contentH)),
     );
     const centerX = (minX + maxX) / 2;
@@ -261,13 +269,27 @@ export default function SchematicCanvas({
   }, [graph]);
 
   useEffect(() => {
-    const raf = window.requestAnimationFrame(() => fitView());
+    hasUserAdjustedViewRef.current = false;
+    const raf = window.requestAnimationFrame(() => fitView(true));
     return () => window.cancelAnimationFrame(raf);
   }, [fitTrigger, fitView]);
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (!hasUserAdjustedViewRef.current) {
+        fitView(false);
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [fitView]);
 
   const handleZoomBy = (factor: number) => {
     const svg = svgRef.current;
     if (!svg) return;
+    hasUserAdjustedViewRef.current = true;
     const rect = svg.getBoundingClientRect();
     const cx = rect.width / 2;
     const cy = rect.height / 2;
@@ -282,6 +304,7 @@ export default function SchematicCanvas({
 
   const handleWheel = (e: React.WheelEvent<SVGSVGElement>) => {
     e.preventDefault();
+    hasUserAdjustedViewRef.current = true;
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect) return;
     const mx = e.clientX - rect.left;
@@ -404,6 +427,12 @@ export default function SchematicCanvas({
       return;
     }
     if (panState) {
+      if (
+        Math.abs(e.clientX - panState.startClient.x) > 2 ||
+        Math.abs(e.clientY - panState.startClient.y) > 2
+      ) {
+        hasUserAdjustedViewRef.current = true;
+      }
       setPan({
         x: panState.originPan.x + (e.clientX - panState.startClient.x),
         y: panState.originPan.y + (e.clientY - panState.startClient.y),
@@ -454,7 +483,7 @@ export default function SchematicCanvas({
 
   return (
     <main className="center-pane" aria-label="Schematic canvas">
-      <div className="schematic-viewport">
+      <div ref={viewportRef} className="schematic-viewport">
         <svg
           ref={svgRef}
           id="schematic-svg"
@@ -925,7 +954,7 @@ export default function SchematicCanvas({
               id="zoom-fit-btn"
               type="button"
               className="mini-btn"
-              onClick={fitView}
+              onClick={() => fitView(true)}
               title="Fit schematic to view"
             >
               Fit

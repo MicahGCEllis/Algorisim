@@ -863,12 +863,21 @@ textarea:focus-visible {
   overflow: hidden;
 }
 
-.canvas-footer-left,
-.canvas-footer-right {
+.canvas-footer-left {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
+}
+
+.canvas-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .canvas-hint {
@@ -893,6 +902,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  flex-shrink: 0;
 }
 
 .zoom-readout {
@@ -1275,16 +1285,104 @@ textarea:focus-visible {
   font-size: 11px;
 }
 
-/* Responsive safeguard for narrower desktop viewports */
-@media (max-width: 1120px) {
+/* Responsive safeguards for narrow desktop viewports (~1000-1279px) */
+@media (max-width: 1279px) {
   :root {
-    --left-w: 236px;
-    --right-w: 290px;
+    --left-w: 232px;
+    --right-w: 276px;
+  }
+  .topbar {
+    gap: 5px;
+    padding: 0 7px;
+  }
+  .topbar-group {
+    gap: 4px;
+  }
+  .topbar-brand {
+    font-size: 12px;
+    gap: 5px;
+    padding-right: 2px;
+  }
+  .preset-select {
+    max-width: 140px;
+    font-size: 11px;
+    padding: 0 18px 0 6px;
+  }
+  .seg-btn {
+    padding: 0 6px;
+    font-size: 11px;
+    gap: 3px;
   }
   .kbd-hint {
     display: none;
   }
+  .tool-btn {
+    padding: 0 6px;
+    font-size: 10.5px;
+    gap: 3px;
+  }
   .speed-control {
+    gap: 4px;
+    font-size: 10.5px;
+  }
+  .speed-control input[type='range'] {
+    width: 44px;
+  }
+  .readout-chip {
+    padding: 0 7px;
+    gap: 7px;
+    font-size: 10.5px;
+  }
+  .readout-item + .readout-item {
+    padding-left: 7px;
+  }
+  .topbar-divider {
+    margin: 0 1px;
+  }
+}
+
+@media (max-width: 1079px) {
+  :root {
+    --left-w: 214px;
+    --right-w: 256px;
+  }
+  .topbar {
+    gap: 4px;
+    padding: 0 5px;
+  }
+  .topbar-group {
+    gap: 3px;
+  }
+  .topbar-brand {
+    font-size: 11.5px;
+  }
+  .brand-mark {
+    width: 19px;
+    height: 19px;
+  }
+  .preset-select {
+    max-width: 122px;
+    font-size: 10.5px;
+  }
+  .tool-btn {
+    padding: 0 5px;
+    font-size: 10px;
+  }
+  .speed-control > span:first-child {
     display: none;
+  }
+  .speed-control input[type='range'] {
+    width: 38px;
+  }
+  .readout-chip {
+    padding: 0 6px;
+    gap: 5px;
+    font-size: 10px;
+  }
+  .readout-item + .readout-item {
+    padding-left: 5px;
+  }
+  .readout-label {
+    font-size: 9.5px;
   }
 }

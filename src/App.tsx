@@ -62,6 +62,27 @@ function buildInitialInputs(
   return out;
 }
 
+function findMatchingSample(
+  inputValues: Record<string, number>,
+  samples: readonly DatasetSample[],
+  inputIds: readonly string[],
+): DatasetSample | null {
+  if (inputIds.length === 0) return null;
+  for (const sample of samples) {
+    let matched = true;
+    for (const id of inputIds) {
+      const sampleVal = sample.inputs[id];
+      const currentVal = inputValues[id] ?? 0;
+      if (typeof sampleVal !== 'number' || Math.abs(sampleVal - currentVal) > 1e-4) {
+        matched = false;
+        break;
+      }
+    }
+    if (matched) return sample;
+  }
+  return null;
+}
+
 function evaluateForwardPreview(
   runner: GraphRunner | null,
   doc: AlgoDocument | null,
@@ -70,16 +91,19 @@ function evaluateForwardPreview(
 ): number | null {
   if (!runner || !doc) return null;
   const sampleInputs: Record<string, number> = {};
+  const scalarInputIds: string[] = [];
   for (const node of doc.graph.nodes) {
     if (node.kind === 'input' && node.output.data.length === 1) {
       sampleInputs[node.id] = inputValues[node.id] ?? node.output.data[0] ?? 0;
+      scalarInputIds.push(node.id);
     }
   }
   const lossNode = doc.graph.nodes.find((n): n is LossNode => n.kind === 'loss');
-  const firstTarget = samples[0]?.target;
+  const matchedSample = findMatchingSample(sampleInputs, samples, scalarInputIds);
+  const previewTarget = matchedSample?.target ?? samples[0]?.target;
   try {
-    if (lossNode && !lossNode.targetId && firstTarget !== undefined) {
-      return runner.forward({ inputs: sampleInputs, target: firstTarget });
+    if (lossNode && !lossNode.targetId && previewTarget !== undefined) {
+      return runner.forward({ inputs: sampleInputs, target: previewTarget });
     }
     if (lossNode && lossNode.targetId) {
       return runner.forward({ inputs: sampleInputs });
@@ -675,16 +699,20 @@ export default function App() {
 
     if (runner.phase === 'done' || runner.getTraceHistory().length === 0) {
       const sampleInputs: Record<string, number> = {};
+      const scalarInputIds: string[] = [];
       for (const n of doc.graph.nodes) {
         if (n.kind === 'input' && n.output.data.length === 1) {
           sampleInputs[n.id] = inputValues[n.id] ?? 0;
+          scalarInputIds.push(n.id);
         }
       }
       const lossNode = doc.graph.nodes.find((n): n is LossNode => n.kind === 'loss');
+      const matchedSample = findMatchingSample(sampleInputs, datasetSamples, scalarInputIds);
+      const stepTarget = matchedSample?.target ?? datasetSamples[0]?.target ?? 0;
       try {
         runner.resetMicroStep({
           inputs: sampleInputs,
-          target: lossNode && !lossNode.targetId ? (datasetSamples[0]?.target ?? 0) : undefined,
+          target: lossNode && !lossNode.targetId ? stepTarget : undefined,
         });
       } catch (err) {
         flashStatus(err instanceof Error ? err.message : 'Cannot step graph', 'error');
