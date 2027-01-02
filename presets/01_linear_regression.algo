@@ -1,0 +1,10 @@
+# Linear Regression — fit y = w*x + b
+view regression_1d
+dataset line
+
+in x
+node y_hat = linear | x[0.30] | bias -0.20
+
+loss mse(y_hat, target)
+opt adam(lr=0.05)
+query x -> y_hat
