@@ -18,6 +18,8 @@ across wires, and query their trained model interactively. Zero black boxes.
 3. `src/ui/` contains all React components, Canvas schematic rendering, and extrapolated stage views.
 4. Every differentiable op in `src/engine/` MUST have a finite-difference gradient unit test in `tests/`.
 5. Every `.algo` preset in `presets/` MUST pass parse -> train -> serialize -> re-parse round-trip tests.
+6. `src/engine/` and `src/algo/` MUST remain pure TypeScript with ZERO Tauri (`@tauri-apps/*`), React, or DOM imports. All desktop-only bridges live strictly in `src/platform/` and `src-tauri/`.
+
 
 ## Non-Negotiable UI Rules
 - Layout: Fixed, responsive 3-pane studio filling `100vw x 100vh` (`overflow: hidden`):
